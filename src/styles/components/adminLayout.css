@@ -153,6 +153,16 @@
   padding: 4px 10px;
 }
 
+/* ヘッダー左（≡＋見出し）は縮めて長い見出しを省略し、右（ボタン・アバター）は縮めない */
+.admin-header__start {
+  min-width: 0;
+}
+
+.admin-header__end {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .admin-main {
   margin-left: var(--admin-sidebar-width);
   transition: margin-left 0.25s ease;
@@ -170,4 +180,99 @@
 
 .admin-header-link:hover {
   color: #333;
+}
+
+/* スマホ幅（768px 未満）では左メニューを画面の外に置き、≡ で引き出す */
+@media (max-width: 767.98px) {
+  .admin-sidebar {
+    z-index: 1040;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+
+  .admin-sidebar.is-mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .admin-main,
+  .admin-main--expanded {
+    margin-left: 0;
+    min-width: 0;
+  }
+}
+
+.admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* 管理画面の表：スマホ幅だけ 1 行を 1 枚のカードにする（列名は各セルの data-label） */
+.admin-table-cards th {
+  white-space: nowrap;
+}
+
+.admin-table-cards__menu {
+  position: relative;
+}
+
+@media (max-width: 767.98px) {
+  .card.admin-table-cards {
+    background: transparent;
+    border: 0;
+    box-shadow: none !important;
+  }
+
+  .admin-table-cards > .table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .admin-table-cards > .table,
+  .admin-table-cards > .table > tbody {
+    display: block;
+  }
+
+  .admin-table-cards > .table > tbody > tr {
+    display: block;
+    position: relative;
+    margin-bottom: 12px;
+    padding: 12px 44px 12px 16px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.175);
+    border-radius: 8px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  }
+
+  .admin-table-cards > .table > tbody > tr > td {
+    display: block;
+    padding: 4px 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table-cards > .table > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: #6c757d;
+  }
+
+  .admin-table-cards > .table > tbody > tr > td.admin-table-cards__menu {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+  }
 }
