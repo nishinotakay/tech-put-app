@@ -54,8 +54,6 @@ export type CategoryArticle = {
   id: string
   title: string
   author: string
-  content: string
-  tenant_id: number
 }
 
 export type CategoryArticleResponse = {

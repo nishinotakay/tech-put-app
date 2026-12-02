@@ -4,6 +4,7 @@ import AdminLayout from '../../../components/admin/AdminLayout'
 import { adminLogout, getCurrentAdmin, type Admin } from '../../../lib/adminApi'
 import { articleTitleKeywords, collectArticleKeywords } from '../../../lib/articleKeywords'
 import '../../../styles/pages/categoryArticles.css'
+import { getApiErrorMessage } from '../../../lib/api'
 import {
   getCategoryArticles,
   type CategoryArticle,
@@ -113,7 +114,7 @@ export default function AdminCategoryArticlesPage() {
   const [deleteError, setDeleteError] = useState('')
 
   async function handleUnlinkArticle(articleId: string) {
-    if (!categoryId || deleteInProgress.current || adding) return
+    if (!courseId || !categoryId || deleteInProgress.current || adding) return
   
     const article = linkedArticles.find(item => item.id === articleId)
     if (!article) return
@@ -127,19 +128,19 @@ export default function AdminCategoryArticlesPage() {
     try {
       await deleteCategoryArticles(categoryId, articleId)
   
-      // 解除成功後、右の一覧から取り除く
+      // 解除した記事を紐付け済み一覧から取り除く
       setLinkedArticles(previous =>
         previous.filter(item => item.id !== articleId)
       )
   
-      // 左の「追加できる記事」へ戻す
-      setAvailableArticles(previous =>
-        [...previous, article].sort(
-          (a, b) => Number(a.id) - Number(b.id)
-        )
+      // バックから最新の一覧を取得する
+      const data = await getCategoryArticles(courseId, categoryId)
+      setLinkedArticles(data.linkedArticles)
+      setAvailableArticles(data.availableArticles)
+    } catch (err) {
+      setDeleteError(
+        getApiErrorMessage(err, '記事の紐付け解除、または一覧の更新に失敗しました。再読み込みして状態を確認してください。')
       )
-    } catch {
-      setDeleteError('記事の紐付け解除に失敗しました。')
     } finally {
       deleteInProgress.current = false
       setDeletingId(null)
@@ -167,8 +168,8 @@ export default function AdminCategoryArticlesPage() {
   
       // チェックの選択状態を解除する
       setSelectedIds([])
-    } catch {
-      setAddError('記事の紐付けに失敗しました。')
+    } catch (err) {
+      setAddError(getApiErrorMessage(err, '記事の紐付けに失敗しました。'))
     } finally {
       setAdding(false)
     }
@@ -288,7 +289,6 @@ export default function AdminCategoryArticlesPage() {
             <h1>カテゴリーの記事を管理</h1>
             <p className="text-muted mb-1">{courseName} ／ {categoryName}</p>
             <p className="text-muted mb-1">別コースで使用中の記事も追加できます。解除しても記事本文は削除されません。</p>
-            <p className="small text-muted mb-0">追加・解除の保存処理は未接続です。</p>
           </div>
           {loading ? (
             <p className="p-4" role="status">記事を取得中です。</p>
