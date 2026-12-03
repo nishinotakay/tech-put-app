@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
 import { MailIcon, LockIcon } from "../../components/Icons";
-import { adminLogin, getCurrentAdmin } from "../../lib/adminApi";
+import GoogleLoginButton from "../../components/shared/GoogleLoginButton";
+import { adminLogin, adminLoginWithGoogle, getCurrentAdmin } from "../../lib/adminApi";
 import { getApiErrorMessage } from "../../lib/api";
 
 export default function AdminLoginPage() {
@@ -46,6 +47,20 @@ export default function AdminLoginPage() {
     }
   };
 
+  const handleGoogleCredential = async (credential: string) => {
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      await adminLoginWithGoogle(credential);
+      navigate("/admin/dashboard", { replace: true });
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, "ログインに失敗しました。"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthLayout
       subtitle="管理者ログイン"
@@ -71,17 +86,12 @@ export default function AdminLoginPage() {
             </Link>
           </li>
           <li>
-            <Link className="link-primary text-decoration-none" to="/message/google">
-              Googleでのログイン
-            </Link>
-          </li>
-          <li>
-            <Link className="link-primary text-decoration-none" to="/message/line">
+            <Link className="link-primary text-decoration-none" to="/admin/message/line">
               LINEでのログイン
             </Link>
           </li>
           <li>
-            <Link className="link-primary text-decoration-none" to="/message/facebook">
+            <Link className="link-primary text-decoration-none" to="/admin/message/facebook">
               Facebookでのログイン
             </Link>
           </li>
@@ -152,6 +162,8 @@ export default function AdminLoginPage() {
         >
           {loading ? "ログイン中..." : "ログイン"}
         </button>
+
+        <GoogleLoginButton onCredential={handleGoogleCredential} disabled={loading} />
       </form>
     </AuthLayout>
   );

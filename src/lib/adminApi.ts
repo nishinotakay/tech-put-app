@@ -1,6 +1,7 @@
 // 管理者認証・ユーザー管理・投稿管理のAPIクライアント。
 import axios from 'axios'
 import { api, tokenStorage } from './api'
+import { disableGoogleAutoSelect } from './googleIdentity'
 import type { AdminUser } from './userTypes'
 import type { Tweet } from './tweets'
 
@@ -35,10 +36,17 @@ export async function adminLogin(email: string, password: string): Promise<Admin
   return response.data.admin
 }
 
+export async function adminLoginWithGoogle(credential: string): Promise<Admin> {
+  const response = await api.post<{ token: string; admin: Admin }>('/admin/auth/google/login', { credential })
+  tokenStorage.setAdmin(response.data.token)
+  return response.data.admin
+}
+
 // APIが失敗しても手元のトークンは破棄する。
 export async function adminLogout(): Promise<void> {
   await api.delete('/admin/auth/logout').catch(() => {})
   tokenStorage.removeAdmin()
+  disableGoogleAutoSelect()
 }
 
 // 401だけを未認証として扱い、通信失敗は呼び出し元へ返す。

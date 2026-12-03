@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
 import { MailIcon, LockIcon } from "../../components/Icons";
-import { getCurrentUser, login, logout } from "../../lib/userApi";
+import GoogleLoginButton from "../../components/shared/GoogleLoginButton";
+import { getCurrentUser, login, loginWithGoogle, logout } from "../../lib/userApi";
 import { getApiErrorMessage } from "../../lib/api";
 import { useTenantPath } from "../../lib/useTenantPath";
 
@@ -60,6 +61,24 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleCredential = async (credential: string) => {
+    setErrorMsg(null);
+    if (!tenantId) {
+      setErrorMsg("テナントIDが不正です。");
+      return;
+    }
+    setLoading(true);
+
+    try {
+      await loginWithGoogle(credential, tenantId);
+      navigate("/articles", { replace: true });
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, "ログインに失敗しました。"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthLayout
       subtitle="tech out put!"
@@ -82,11 +101,6 @@ export default function LoginPage() {
               to={path("/message/resend")}
             >
               認証メールの再送信
-            </Link>
-          </li>
-          <li>
-            <Link className="link-primary text-decoration-none" to={path("/message/google")}>
-              Googleでのログイン
             </Link>
           </li>
           <li>
@@ -166,6 +180,8 @@ export default function LoginPage() {
         >
           {loading ? "ログイン中..." : "ログイン"}
         </button>
+
+        <GoogleLoginButton onCredential={handleGoogleCredential} disabled={loading} />
       </form>
     </AuthLayout>
   );
