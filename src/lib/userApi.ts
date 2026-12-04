@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { api, tokenStorage } from './api'
+import { disableGoogleAutoSelect } from './googleIdentity'
 import type { User, GenderValue } from './userTypes'
 
 // TODO: httpOnly Cookie 移行時に各関数内の tokenStorage.setXxx() / removeXxx() を削除する。
@@ -27,11 +28,18 @@ export async function login(email: string, password: string, tenantId: string): 
   return res.data.user
 }
 
+export async function loginWithGoogle(credential: string, tenantId: string): Promise<User> {
+  const res = await api.post<{ token: string; user: User }>('/auth/google/login', { credential, tenant_id: tenantId })
+  tokenStorage.setUser(res.data.token)
+  tokenStorage.setUserTenantId(tenantId)
+  return res.data.user
+}
+
 export async function logout(): Promise<void> {
   await api.delete('/auth/logout').catch(() => {})
   tokenStorage.removeUser()
+  disableGoogleAutoSelect()
 }
-
 
 export async function getCurrentUser(): Promise<User | null> {
   const token = tokenStorage.getUser()
