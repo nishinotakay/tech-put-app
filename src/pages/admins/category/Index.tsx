@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import AdminLayout from '../../../components/admin/AdminLayout'
 import CategoryList from '../../../components/admin/CategoryList'
 import Modal from '../../../components/shared/Modal'
+import { getApiErrorMessage } from '../../../lib/api'
 import {
   adminLogout,
   getCurrentAdmin,
@@ -62,8 +63,8 @@ export default function AdminCategoryIndexPage() {
       setCategories(previous => [...previous, data])
       setCategoryName('')
       setShowCreateModal(false)
-    } catch {
-      setCreateError('カテゴリーの作成に失敗しました。')
+    } catch (err) {
+      setCreateError(getApiErrorMessage(err, 'カテゴリーの作成に失敗しました。'))
     } finally {
       createInProgress.current = false
       setCreating(false)
@@ -241,9 +242,6 @@ export default function AdminCategoryIndexPage() {
             </p>
           )}
         </form>
-        <p className="text-secondary small mb-0">
-          表示確認用です。作成したカテゴリーはDBに保存されず、再読み込みすると消えます。
-        </p>
       </Modal>
     </AdminLayout>
   )
