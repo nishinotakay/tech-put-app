@@ -17,6 +17,8 @@ import FollowListPage from './pages/users/user/FollowList';
 import UserIndexPage from './pages/users/user/Index';
 import ChatRoomIndexPage from './pages/users/chat/Index';
 import ChatRoomShowPage from './pages/users/chat/Show';
+import InquiryIndexPage from './pages/users/inquiry/Index';
+import InquiryNewPage from './pages/users/inquiry/New';
 
 // 管理者用ページ
 import AdminLoginPage from './pages/admins/AdminLoginPage';
@@ -76,6 +78,8 @@ function AppRoutes() {
         <Route path="/users/:id" element={<UserShowPage />} />
         <Route path="/chat_rooms" element={<ChatRoomIndexPage />} />
         <Route path="/chat_rooms/:id" element={<ChatRoomShowPage />} />
+        <Route path="/inquiries" element={<InquiryIndexPage />} />
+        <Route path="/inquiries/new" element={<InquiryNewPage />} />
 
         {/* 管理者用ルート */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
