@@ -205,7 +205,7 @@ export default function AdminInquiryIndexPage() {
                 );
                 return (
                   <tr key={inquiry.id}>
-                    <td className="d-none d-md-table-cell inquiry-subject">{studentName}</td>
+                    <td className="d-none d-md-table-cell text-nowrap">{studentName}</td>
                     <td className="inquiry-subject">
                       <Link to={`/admin/inquiries/${inquiry.id}`} className="text-decoration-none">
                         {inquiry.subject}
