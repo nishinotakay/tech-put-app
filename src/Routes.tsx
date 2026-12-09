@@ -42,6 +42,7 @@ import AdminUserArticlesPage from './pages/admins/AdminUserArticlesPage';
 import AdminUserPostsPage from './pages/admins/AdminUserPostsPage';
 import AdminArticleIndexPage from './pages/admins/article/Index';
 import AdminInquiryIndexPage from './pages/admins/inquiry/Index';
+import AdminInquiryShowPage from './pages/admins/inquiry/Show';
 import AdminArticleNewPage from './pages/admins/article/New';
 import AdminArticleEditPage from './pages/admins/article/Edit';
 import AdminArticleShowPage from './pages/admins/article/Show';
@@ -105,6 +106,7 @@ function AppRoutes() {
         <Route path="/admin/users/:userId/posts" element={<AdminUserPostsPage />} />
         <Route path="/admin/users/:id" element={<AdminUserDetailPage />} />
         <Route path="/admin/inquiries" element={<AdminInquiryIndexPage />} />
+        <Route path="/admin/inquiries/:id" element={<AdminInquiryShowPage />} />
 
         <Route path="/admin/:id" element={<AdminDetail />} />
 
