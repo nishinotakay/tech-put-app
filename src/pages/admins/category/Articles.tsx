@@ -40,7 +40,10 @@ export default function AdminCategoryArticlesPage() {
       if (!currentAdmin) navigate('/admin/login', { replace: true })
       else setAdmin(currentAdmin)
     }).catch(() => {
-      if (!cancelled) setAuthError('管理者情報を取得できませんでした。')
+      // 画面を離れるなどして、この取得結果が不要になっていたら更新しない。
+      if (cancelled) return
+      setAuthError('管理者情報を取得できませんでした。')
+      setLoading(false)
     })
     return () => { cancelled = true }
   }, [navigate])

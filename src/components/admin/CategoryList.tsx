@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router-dom'
 export type CategoryListItem = {
   id: string
   name: string
-  articleCount?: number
 }
 
 type Props = {
@@ -102,7 +101,6 @@ export default function CategoryList({ categories, onUpdated, onDeleted }: Props
         <li key={category.id} className="category-index__card">
           <div>
             <h2>{category.name}</h2>
-            {category.articleCount !== undefined && <p>{category.articleCount}件の記事と紐付け</p>}
           </div>
           <div className="category-index__actions">
             <button type="button" className='btn bg-primary-subtle text-black-50'
@@ -161,18 +159,16 @@ export default function CategoryList({ categories, onUpdated, onDeleted }: Props
           required
           maxLength={255}
           aria-invalid={!!editError}
-          aria-describedby={editError ? 'course-inline-error' : undefined}
+          aria-describedby={editError ? 'category-edit-error' : undefined}
         />
         {editError && (
           <>
-            <p id="course-inline-error" className="course-form-error" role="alert">
+            <p id="category-edit-error" className="course-form-error" role="alert">
               <span aria-hidden="true">⚠</span> {editError}
             </p>
             <p
               id="category-edit-help"
-              className={`small mt-2 mb-0 ${
-                editError ? 'text-warning' : 'text-muted'
-              }`}
+              className="small mt-2 mb-0 text-warning"
             >
               カテゴリー名を入力して「保存する」を押してください。
             </p>
