@@ -14,12 +14,16 @@ export default function InquiryNewPage() {
   const [content, setContent] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [isSubmitAttempted, setIsSubmitAttempted] = useState(false);
 
-  const canSend = subject.trim().length > 0 && content.trim().length > 0 && !isSending;
+  const subjectError = isSubmitAttempted && subject.trim().length === 0 ? "件名を入力してください" : "";
+  const contentError = isSubmitAttempted && content.trim().length === 0 ? "内容を入力してください" : "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSend) return;
+    if (isSending) return;
+    setIsSubmitAttempted(true);
+    if (subject.trim().length === 0 || content.trim().length === 0) return;
     setIsSending(true);
     setSendError("");
     try {
@@ -45,12 +49,13 @@ export default function InquiryNewPage() {
               </label>
               <input
                 id="inquiry-subject"
-                className="form-control"
+                className={`form-control ${subjectError ? "is-invalid" : ""}`}
                 placeholder="例）動画が再生できない"
                 maxLength={SUBJECT_MAX_LENGTH}
                 value={subject}
                 onChange={(event) => setSubject(event.target.value)}
               />
+              {subjectError && <div className="invalid-feedback d-block">{subjectError}</div>}
               <div className="text-end text-muted small mt-1">
                 {subject.length} / {SUBJECT_MAX_LENGTH}
               </div>
@@ -61,12 +66,13 @@ export default function InquiryNewPage() {
               </label>
               <textarea
                 id="inquiry-content"
-                className="form-control"
+                className={`form-control ${contentError ? "is-invalid" : ""}`}
                 rows={7}
                 maxLength={CONTENT_MAX_LENGTH}
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
               />
+              {contentError && <div className="invalid-feedback d-block">{contentError}</div>}
               <div className="text-end text-muted small mt-1">
                 {content.length} / {CONTENT_MAX_LENGTH}
               </div>
@@ -76,7 +82,7 @@ export default function InquiryNewPage() {
               <Link to="/inquiries" className="btn btn-outline-secondary">
                 キャンセル
               </Link>
-              <button type="submit" className="btn btn-success" disabled={!canSend}>
+              <button type="submit" className="btn btn-success" disabled={isSending}>
                 {isSending ? "送信中…" : "送信する"}
               </button>
             </div>
