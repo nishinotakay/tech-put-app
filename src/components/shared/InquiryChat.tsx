@@ -108,7 +108,9 @@ export default function InquiryChat({
     setSendError("");
     try {
       const sentMessage = await sendMessage(inquiryId, draft);
-      setMessages((currentMessages) => appendNewMessages(currentMessages, [sentMessage]));
+      // 送信の直前に相手が送った分も取りこぼさないよう、送信前の最後の id から取り直す
+      const newMessages = await fetchMessages(inquiryId, lastMessageId).catch(() => [sentMessage]);
+      setMessages((currentMessages) => appendNewMessages(currentMessages, newMessages));
       setDraft("");
       onMessagesChanged();
     } catch (err) {
