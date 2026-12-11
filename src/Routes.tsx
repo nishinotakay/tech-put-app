@@ -17,6 +17,9 @@ import FollowListPage from './pages/users/user/FollowList';
 import UserIndexPage from './pages/users/user/Index';
 import ChatRoomIndexPage from './pages/users/chat/Index';
 import ChatRoomShowPage from './pages/users/chat/Show';
+import InquiryIndexPage from './pages/users/inquiry/Index';
+import InquiryNewPage from './pages/users/inquiry/New';
+import InquiryShowPage from './pages/users/inquiry/Show';
 
 // 管理者用ページ
 import AdminLoginPage from './pages/admins/AdminLoginPage';
@@ -38,6 +41,8 @@ import AdminUserTweetsPage from './pages/admins/AdminUserTweetsPage';
 import AdminUserArticlesPage from './pages/admins/AdminUserArticlesPage';
 import AdminUserPostsPage from './pages/admins/AdminUserPostsPage';
 import AdminArticleIndexPage from './pages/admins/article/Index';
+import AdminInquiryIndexPage from './pages/admins/inquiry/Index';
+import AdminInquiryShowPage from './pages/admins/inquiry/Show';
 import AdminArticleNewPage from './pages/admins/article/New';
 import AdminArticleEditPage from './pages/admins/article/Edit';
 import AdminArticleShowPage from './pages/admins/article/Show';
@@ -76,7 +81,9 @@ function AppRoutes() {
         <Route path="/users/:id" element={<UserShowPage />} />
         <Route path="/chat_rooms" element={<ChatRoomIndexPage />} />
         <Route path="/chat_rooms/:id" element={<ChatRoomShowPage />} />
-
+        <Route path="/inquiries" element={<InquiryIndexPage />} />
+        <Route path="/inquiries/new" element={<InquiryNewPage />} />
+        <Route path="/inquiries/:id" element={<InquiryShowPage />} />
         {/* 管理者用ルート */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin/signup" element={<AdminSignUpPage />} />
@@ -98,7 +105,8 @@ function AppRoutes() {
         <Route path="/admin/users/:userId/articles" element={<AdminUserArticlesPage />} />
         <Route path="/admin/users/:userId/posts" element={<AdminUserPostsPage />} />
         <Route path="/admin/users/:id" element={<AdminUserDetailPage />} />
-        <Route path="/admin/inquiries" element={<div>問い合わせ一覧ページ（未実装）</div>} />
+        <Route path="/admin/inquiries" element={<AdminInquiryIndexPage />} />
+        <Route path="/admin/inquiries/:id" element={<AdminInquiryShowPage />} />
 
         <Route path="/admin/:id" element={<AdminDetail />} />
 

@@ -1,0 +1,9 @@
+/* 長い件名でも表が横にはみ出さないよう、件名の欄の中で折り返す */
+.inquiry-subject {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inquiry-form {
+  max-width: 760px;
+}
