@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
 import { MailIcon, LockIcon } from "../../components/Icons";
-import { managerLogin, getCurrentManager } from "../../lib/managerApi";
+import { managerLogin, managerResendTwoFactor, managerVerifyTwoFactor, getCurrentManager } from "../../lib/managerApi";
+import TwoFactorForm from "../../components/shared/TwoFactorForm";
+import { isTwoFactorChallenge, type TwoFactorChallenge } from "../../lib/twoFactor";
 import { getApiErrorMessage } from "../../lib/api";
 
 export default function ManagerLoginPage() {
@@ -13,6 +15,7 @@ export default function ManagerLoginPage() {
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("manager_remember_email");
@@ -36,7 +39,11 @@ export default function ManagerLoginPage() {
       if (remember) localStorage.setItem("manager_remember_email", email);
       else localStorage.removeItem("manager_remember_email");
 
-      await managerLogin(email, password);
+      const result = await managerLogin(email, password);
+      if (isTwoFactorChallenge(result)) {
+        setChallenge(result);
+        return;
+      }
 
       navigate("/manager/dashboard", { replace: true });
     } catch (err) {
@@ -45,6 +52,36 @@ export default function ManagerLoginPage() {
       setLoading(false);
     }
   };
+
+  if (challenge) {
+    const handleVerify = async (passcode: string) => {
+      await managerVerifyTwoFactor(challenge.challengeToken, passcode);
+      navigate("/manager/dashboard", { replace: true });
+    };
+
+    const handleResend = async () => {
+      const nextChallenge = await managerResendTwoFactor(challenge.challengeToken);
+      setChallenge(nextChallenge);
+      return nextChallenge;
+    };
+
+    const handleBackToLogin = (message?: string) => {
+      setChallenge(null);
+      setPassword("");
+      setErrorMsg(message ?? null);
+    };
+
+    return (
+      <AuthLayout subtitle="マネージャーログイン" brandHref="/manager/login">
+        <TwoFactorForm
+          challenge={challenge}
+          onVerify={handleVerify}
+          onResend={handleResend}
+          onBack={handleBackToLogin}
+        />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout subtitle="マネージャーログイン" brandHref="/manager/login">
