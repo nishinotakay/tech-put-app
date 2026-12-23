@@ -49,6 +49,7 @@ export default function TwoFactorForm({ challenge: initialChallenge, onVerify, o
         onBack(getApiErrorMessage(err, "もう一度ログインしてください。"));
         return;
       }
+      setPasscode("");
       const remainingAttempts = axios.isAxiosError(err) ? err.response?.data?.remainingAttempts : undefined;
       setErrorMsg(
         typeof remainingAttempts === "number"
@@ -133,7 +134,7 @@ export default function TwoFactorForm({ challenge: initialChallenge, onVerify, o
           onClick={handleResend}
           disabled={loading || resendWaitSeconds > 0}
         >
-          {resendWaitSeconds > 0 ? `パスコードを再送する（あと ${resendWaitSeconds} 秒）` : "パスコードを再送する"}
+          {resendWaitSeconds > 0 ? `あと ${resendWaitSeconds} 秒で再送できます` : "パスコードを再送する"}
         </button>
         <button
           type="button"
