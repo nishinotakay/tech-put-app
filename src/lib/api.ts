@@ -46,7 +46,7 @@ api.interceptors.response.use(
   (err) => {
     if (axios.isAxiosError(err) && err.response?.status === 401) {
       const url = err.config?.url ?? ''
-      const isAuthAttempt = url.includes('/login') || url.includes('/signup')
+      const isAuthAttempt = url.includes('/login') || url.includes('/signup') || url.includes('/two_factor/')
       if (!isAuthAttempt) {
         const isAdmin = url.includes('/admin/')
         const isManager = url.includes('/manager/')

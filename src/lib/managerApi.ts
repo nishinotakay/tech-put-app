@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { api, tokenStorage } from './api'
+import { isTwoFactorChallenge, type TwoFactorChallenge } from './twoFactor'
 
 export interface Manager {
   id: string
@@ -11,10 +12,22 @@ export interface Manager {
 // TODO: httpOnly Cookie 移行時に各関数内の tokenStorage.setXxx() / removeXxx() を削除する。
 //   Rails がレスポンスで Set-Cookie するため、フロント側での token 保存・削除は不要になる。
 
-export async function managerLogin(email: string, password: string): Promise<Manager> {
-  const res = await api.post<{ token: string; manager: Manager }>('/manager/auth/login', { email, password })
+export async function managerLogin(email: string, password: string): Promise<Manager | TwoFactorChallenge> {
+  const res = await api.post<{ token: string; manager: Manager } | TwoFactorChallenge>('/manager/auth/login', { email, password })
+  if (isTwoFactorChallenge(res.data)) return res.data
   tokenStorage.setManager(res.data.token)
   return res.data.manager
+}
+
+export async function managerVerifyTwoFactor(challengeToken: string, passcode: string): Promise<Manager> {
+  const res = await api.post<{ token: string; manager: Manager }>('/manager/auth/two_factor/verify', { challenge_token: challengeToken, passcode })
+  tokenStorage.setManager(res.data.token)
+  return res.data.manager
+}
+
+export async function managerResendTwoFactor(challengeToken: string): Promise<TwoFactorChallenge> {
+  const res = await api.post<TwoFactorChallenge>('/manager/auth/two_factor/resend', { challenge_token: challengeToken })
+  return res.data
 }
 
 export async function managerLogout(): Promise<void> {

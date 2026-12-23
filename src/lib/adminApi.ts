@@ -4,6 +4,7 @@ import { api, tokenStorage } from './api'
 import { disableGoogleAutoSelect } from './googleIdentity'
 import type { AdminUser } from './userTypes'
 import type { Tweet } from './tweets'
+import { isTwoFactorChallenge, type TwoFactorChallenge } from './twoFactor'
 
 export interface Admin {
   id: string // 対象データのID
@@ -30,10 +31,22 @@ export interface AdminUserPost {
 }
 
 // TODO: httpOnly Cookie移行時にフロント側のトークン保存・削除を廃止する。
-export async function adminLogin(email: string, password: string): Promise<Admin> {
-  const response = await api.post<{ token: string; admin: Admin }>('/admin/auth/login', { email, password })
+export async function adminLogin(email: string, password: string): Promise<Admin | TwoFactorChallenge> {
+  const response = await api.post<{ token: string; admin: Admin } | TwoFactorChallenge>('/admin/auth/login', { email, password })
+  if (isTwoFactorChallenge(response.data)) return response.data
   tokenStorage.setAdmin(response.data.token)
   return response.data.admin
+}
+
+export async function adminVerifyTwoFactor(challengeToken: string, passcode: string): Promise<Admin> {
+  const response = await api.post<{ token: string; admin: Admin }>('/admin/auth/two_factor/verify', { challenge_token: challengeToken, passcode })
+  tokenStorage.setAdmin(response.data.token)
+  return response.data.admin
+}
+
+export async function adminResendTwoFactor(challengeToken: string): Promise<TwoFactorChallenge> {
+  const response = await api.post<TwoFactorChallenge>('/admin/auth/two_factor/resend', { challenge_token: challengeToken })
+  return response.data
 }
 
 export async function adminLoginWithGoogle(credential: string): Promise<Admin> {
