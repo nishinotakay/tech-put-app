@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout";
 import { MailIcon, LockIcon } from "../../components/Icons";
 import GoogleLoginButton from "../../components/shared/GoogleLoginButton";
-import { getCurrentUser, login, loginWithGoogle, logout } from "../../lib/userApi";
+import { getCurrentUser, login, loginWithGoogle, logout, resendTwoFactor, verifyTwoFactor } from "../../lib/userApi";
+import TwoFactorForm from "../../components/shared/TwoFactorForm";
+import { isTwoFactorChallenge, type TwoFactorChallenge } from "../../lib/twoFactor";
 import { getApiErrorMessage } from "../../lib/api";
 import { useTenantPath } from "../../lib/useTenantPath";
 
@@ -21,6 +23,7 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -51,7 +54,11 @@ export default function LoginPage() {
       if (remember) localStorage.setItem("remember_email", email);
       else localStorage.removeItem("remember_email");
 
-      await login(email, password, tenantId);
+      const result = await login(email, password, tenantId);
+      if (isTwoFactorChallenge(result)) {
+        setChallenge(result);
+        return;
+      }
 
       navigate("/articles", { replace: true });
     } catch (err) {
@@ -78,6 +85,37 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (challenge) {
+    const handleVerify = async (passcode: string) => {
+      if (!tenantId) throw new Error("テナントIDが不正です。");
+      await verifyTwoFactor(challenge.challengeToken, passcode, tenantId);
+      navigate("/articles", { replace: true });
+    };
+
+    const handleResend = async () => {
+      const nextChallenge = await resendTwoFactor(challenge.challengeToken);
+      setChallenge(nextChallenge);
+      return nextChallenge;
+    };
+
+    const handleBackToLogin = (message?: string) => {
+      setChallenge(null);
+      setPassword("");
+      setErrorMsg(message ?? null);
+    };
+
+    return (
+      <AuthLayout subtitle="tech out put!" brandHref={path("/login")}>
+        <TwoFactorForm
+          challenge={challenge}
+          onVerify={handleVerify}
+          onResend={handleResend}
+          onBack={handleBackToLogin}
+        />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
